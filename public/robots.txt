@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hulkhogan1708.github.io/jwt-inspector/sitemap.xml

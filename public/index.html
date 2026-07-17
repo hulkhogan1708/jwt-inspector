@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JWT Inspector — private, offline JWT decoder, verifier & security inspector</title>
+  <meta name="description" content="Decode, verify & security-inspect JWTs 100% in your browser. No uploads, no tracking — your token can't leave the page (CSP connect-src none). HS/RS/ES/PS/EdDSA, JWK & JWKS." />
+  <meta name="keywords" content="JWT decoder, JWT verifier, JSON Web Token, JWT signature verification, offline JWT, private JWT tool, JWKS, JWT security, alg none, jwt.io alternative" />
+  <link rel="canonical" href="https://hulkhogan1708.github.io/jwt-inspector/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="JWT Inspector — private, offline JWT decoder & verifier" />
+  <meta property="og:description" content="Decode, verify and security-inspect JWTs entirely in your browser. Zero network requests, enforced by CSP. Open source." />
+  <meta property="og:url" content="https://hulkhogan1708.github.io/jwt-inspector/" />
+  <meta property="og:image" content="https://hulkhogan1708.github.io/jwt-inspector/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JWT Inspector — private, offline JWT decoder & verifier" />
+  <meta name="twitter:description" content="Decode, verify and security-inspect JWTs entirely in your browser. Your token can't be uploaded (CSP connect-src none). Open source." />
+  <meta name="twitter:image" content="https://hulkhogan1708.github.io/jwt-inspector/og.png" />
+  <!-- The privacy guarantee, enforced by the browser: no external origins, and
+       connect-src 'none' means this page CANNOT make network requests at all.
+       Open DevTools → Network to verify your token never leaves your machine. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "JWT Inspector",
+        "url": "https://hulkhogan1708.github.io/jwt-inspector/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "description": "Private, offline JWT decoder, signature verifier and security inspector. Runs entirely in the browser; your token never leaves the page."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "How do I verify a JWT signature without uploading it?", "acceptedAnswer": { "@type": "Answer", "text": "Paste the token, then paste the verifying key: an HMAC secret for HS256/384/512, or a PEM public key, JWK or JWKS for RS/PS/ES/EdDSA. Verification runs locally via the browser's WebCrypto; the token and key never leave the page." } },
+          { "@type": "Question", "name": "What is alg:none and why is it dangerous?", "acceptedAnswer": { "@type": "Answer", "text": "alg:none is a JWT with no signature. If a server accepts it, anyone can forge a token with any claims. JWT Inspector flags none, and disguised variants like None or NONE, as a critical never-trust finding." } },
+          { "@type": "Question", "name": "HS256 vs RS256 - what's the difference?", "acceptedAnswer": { "@type": "Answer", "text": "HS256 uses one shared secret to both sign and verify (symmetric HMAC). RS256 uses a private key to sign and a public key to verify (asymmetric RSA). A classic pitfall is algorithm confusion, where a server that expects RS256 is tricked into treating the RSA public key as an HMAC secret." } },
+          { "@type": "Question", "name": "Is JWT Inspector really offline and private?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. It works with no connection once loaded and is installable as a PWA. Its Content-Security-Policy sets connect-src none, blocking fetch, XHR, WebSocket and beacons, so nothing you paste can be uploaded. It is open source under the MIT license." } }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#token-input">Skip to token input</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <h1>JWT Inspector</h1>
+        <p class="tagline">Decode · Verify · Inspect — 100% in your browser</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-theme" class="icon-btn" title="Toggle light / dark theme" aria-label="Toggle theme">◐</button>
+      <a id="gh-link" class="icon-btn" href="#" title="Source on GitHub" aria-label="Source on GitHub" rel="noopener">★ Star</a>
+    </div>
+  </header>
+
+  <div class="privacy-banner" role="note">
+    <span class="lock" aria-hidden="true">🔒</span>
+    <span><strong>Your token never leaves this page.</strong> All decoding & signature checks run locally. No <code>fetch</code>, XHR, WebSocket or beacon is even possible here — a strict Content-Security-Policy (<code>connect-src 'none'</code>) blocks every outbound request, so nothing you paste can be uploaded. Open DevTools → Network and paste a token: no request carries it.</span>
+  </div>
+
+  <div class="toolbar">
+    <label class="field inline">
+      <span>Load a sample</span>
+      <select id="sample-select" aria-label="Load a sample token">
+        <option value="">— pick an example —</option>
+      </select>
+    </label>
+    <button id="btn-clear" class="btn">Clear</button>
+    <button id="btn-copy-token" class="btn">Copy token</button>
+    <span class="spacer"></span>
+    <a class="btn ghost" href="tests.html">Run the test suite ↗</a>
+  </div>
+
+  <main class="grid">
+    <!-- ENCODED -->
+    <section class="col" aria-labelledby="enc-h">
+      <h2 id="enc-h" class="col-title">Encoded</h2>
+
+      <div class="card">
+        <label class="card-label" for="token-input">Paste or edit a JWT</label>
+        <textarea id="token-input" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+          placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0In0.…"></textarea>
+        <div id="token-segments" class="segments mono" aria-hidden="true"></div>
+        <p id="token-error" class="inline-error" role="alert"></p>
+      </div>
+
+      <div class="card" id="verify-card">
+        <div class="verify-head">
+          <span class="card-label">Signature</span>
+          <span id="alg-badge" class="alg-badge">—</span>
+        </div>
+        <div id="verify-status" class="verify-status status-idle" role="status" aria-live="polite" aria-atomic="true">
+          <span class="vs-icon" aria-hidden="true">•</span>
+          <span class="vs-text">Paste a token to begin.</span>
+        </div>
+        <label class="card-label" id="key-label" for="key-input">Secret / key</label>
+        <textarea id="key-input" class="mono small" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+          placeholder="HMAC secret, or paste a PEM public key / JWK / JWKS"></textarea>
+        <label class="checkbox" id="base64-wrap">
+          <input type="checkbox" id="base64-secret" /> <span>Secret is base64-encoded</span>
+        </label>
+        <details id="privkey-details">
+          <summary>Advanced: private key (to re-sign asymmetric tokens)</summary>
+          <textarea id="privkey-input" class="mono small" spellcheck="false" placeholder="PEM (PKCS#8) or JWK private key — only needed if you edit an RS/ES/PS/EdDSA payload and want a fresh signature"></textarea>
+        </details>
+      </div>
+    </section>
+
+    <!-- DECODED -->
+    <section class="col" aria-labelledby="dec-h">
+      <h2 id="dec-h" class="col-title">Decoded</h2>
+
+      <div class="card">
+        <label class="card-label seg-label seg-h-label" for="header-editor">Header <span class="hint">edit to re-encode</span></label>
+        <textarea id="header-editor" class="mono seg-h-bg" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        <p id="header-error" class="inline-error" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <label class="card-label seg-label seg-p-label" for="payload-editor">Payload <span class="hint">edit to re-encode</span></label>
+        <textarea id="payload-editor" class="mono seg-p-bg" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        <p id="payload-error" class="inline-error" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="card" id="claims-card" hidden>
+        <span class="card-label">Registered claims</span>
+        <div id="claims-table" class="claims"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SECURITY INSPECTOR -->
+  <section class="inspector-section" aria-labelledby="insp-h" aria-live="polite">
+    <div class="inspector-head">
+      <h2 id="insp-h">Security inspector</h2>
+      <span id="risk-badge" class="risk-badge risk-ok" role="status" hidden>OK</span>
+    </div>
+    <ul id="inspector" class="findings"></ul>
+    <p class="inspector-empty" id="inspector-empty">The inspector flags expired tokens, <code>alg:none</code>, algorithm-confusion, weak secrets, missing expiry and other pitfalls — load a token to see it work.</p>
+  </section>
+
+  <!-- POSITIONING / FAQ (static content — trust + SEO) -->
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h">Why JWT Inspector?</h2>
+    <p>JWT Inspector is a <strong>private, offline alternative to online JWT decoders</strong>. Most web-based JWT tools send your token to a server to decode or verify it. A JWT is a credential — pasting it into someone else's backend is a needless risk. Here, everything happens in your browser, and a strict Content-Security-Policy makes it <em>provable</em>: the page cannot make a single network request, so your token can't be uploaded even by accident.</p>
+    <p>It also goes beyond decoding: the built-in <strong>security inspector</strong> catches the mistakes that cause real incidents — unsigned <code>alg:none</code> tokens (and case-tricks like <code>alg:"None"</code>), algorithm-confusion, expired or not-yet-valid tokens, missing expiry, and weak HMAC secrets.</p>
+
+    <div class="faq">
+      <details>
+        <summary>How do I verify a JWT signature without uploading it?</summary>
+        <p>Paste the token, then paste the verifying key: an HMAC secret for HS256/384/512, or a PEM public key, JWK, or full JWKS for RS/PS/ES/EdDSA. Verification runs locally via your browser's WebCrypto — the token and key never leave the page.</p>
+      </details>
+      <details>
+        <summary>What is <code>alg:none</code> and why is it dangerous?</summary>
+        <p><code>alg:none</code> is a JWT with no signature. If a server is misconfigured to accept it, anyone can forge a token with any claims. JWT Inspector flags <code>none</code> — and disguised variants like <code>None</code>/<code>NONE</code> — as a critical, never-trust finding.</p>
+      </details>
+      <details>
+        <summary>HS256 vs RS256 — what's the difference?</summary>
+        <p>HS256 uses one shared secret to both sign and verify (symmetric HMAC). RS256 uses a private key to sign and a public key to verify (asymmetric RSA). A classic pitfall is "algorithm confusion": tricking a server that expects RS256 into treating the RSA public key as an HMAC secret. This tool warns you when that shape appears.</p>
+      </details>
+      <details>
+        <summary>Is it really offline / private?</summary>
+        <p>Yes. Load it once and it works with no connection (installable as a PWA). The Content-Security-Policy sets <code>connect-src 'none'</code>, which blocks fetch, XHR, WebSocket and beacons. Open your browser's Network tab and paste a token — you'll see no request carries it. The code is open source (MIT), so you can read every line.</p>
+      </details>
+      <details>
+        <summary>Does it store or log my tokens?</summary>
+        <p>No. Tokens and keys live only in the page's memory and are gone when you close the tab. The only thing saved locally is your light/dark theme preference. There is no analytics and no server.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p>
+      <strong>JWT Inspector</strong> — open-source (MIT), fully offline, zero tracking.
+      <a id="gh-link-2" href="#" rel="noopener">Source & docs on GitHub</a>.
+    </p>
+    <p class="built-by">
+      Built by an independent developer who ships fast, private, security-minded web tools.
+      <a id="hire-link" href="#" rel="noopener">Need one built? Get in touch →</a>
+    </p>
+    <p class="fineprint">No data is collected or transmitted. Tokens are secrets — this tool is designed so you never have to trust it with them.</p>
+  </footer>
+
+  <script src="jwt-core.js"></script>
+  <script src="inspect.js"></script>
+  <script src="samples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

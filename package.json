@@ -1,0 +1,15 @@
+{
+  "name": "jwt-inspector-dev",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dev/test harness for JWT Inspector. The shipped app itself has ZERO runtime dependencies.",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node test/run.cjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "jose": "^6.1.0",
+    "jsdom": "^29.1.1"
+  }
+}

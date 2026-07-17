@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JWT Inspector — live correctness tests</title>
+  <meta name="description" content="Run JWT Inspector's correctness suite live in your own browser: RFC 7515 vectors, sign/verify round-trips across HS/RS/ES/PS/EdDSA, tamper & wrong-key negatives." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h1>Live correctness tests</h1><p class="tagline">Running now, in your browser — nothing is sent anywhere</p></div>
+    </div>
+    <a class="icon-btn" href="index.html">← Back to the tool</a>
+  </header>
+
+  <p class="privacy-banner" role="note">
+    <span>These checks anchor to the <strong>RFC 7515</strong> known-answer vector and cross-check this tool's own signing against its own verification across every algorithm, using fresh keys generated in <em>your</em> browser's WebCrypto. Some algorithms (Ed25519, P-521) may show <em>skipped</em> if your browser doesn't support them.</span>
+  </p>
+
+  <div id="summary" class="test-summary">Running…</div>
+  <ul id="results" class="test-list"></ul>
+
+  <script src="jwt-core.js"></script>
+  <script src="inspect.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>
